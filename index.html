@@ -4157,7 +4157,7 @@ if (videoOverlay) {
                     { time: 42.0, text: "Tu hi mohabbat, tu hi hai rahat" },
                     { time: 47.9, text: "Lagti bhali hai teri saadgi" },
                     { time: 52.5, text: "Paata hoon khud ko har ghadi tere bina tanha" },
-                    { time: 57.8, text: "Mjuhe thaam le, mujhe rok le" },
+                    { time: 57.8, text: "Mujhe thaam le, mujhe rok le" },
                     { time: 60.0, text: "Bhatka main hoon bhatka" },
                     { time: 62.5, text: "Tu hi mera mera mera" },
                     { time: 65.1, text: "Tu hi mera mera mera" },
@@ -4179,6 +4179,17 @@ if (videoOverlay) {
 
         const customAudioElements = [new Audio("Yeh_Ladka_Hai_Deewana.mp3"), new Audio("Tere_Hawaale.mp3"), new Audio("Tu_Hi_Mera.mp3")];
         const usingCustomAudio = [true, true, true];
+        customAudioElements.forEach((audioEl, idx) => {
+    audioEl.addEventListener('loadedmetadata', () => {
+        if (audioEl.duration && !isNaN(audioEl.duration)) {
+            SONGS_DATA[idx].duration = audioEl.duration;
+            if (activeSongIdx === idx) updateSongUI(idx);
+        }
+    });
+    audioEl.addEventListener('error', () => {
+        usingCustomAudio[idx] = false;
+    });
+});
 
         function formatTime(sec) {
             const s = Math.max(0, Math.floor(sec));
@@ -4466,7 +4477,10 @@ function openSongScreen(songIdx) {
     if (hasAudioSrc) {
         audioEl.pause();
         audioEl.currentTime = 0;
-        audioEl.play().catch(() => {});
+        audioEl.play().catch(() => {
+            usingCustomAudio[songIdx] = false;
+            playSynthNoteForSong(songIdx, synthNoteCursor++);
+        });
     } else {
         usingCustomAudio[songIdx] = false;
         playSynthNoteForSong(songIdx, synthNoteCursor++);
@@ -5328,15 +5342,16 @@ function backToMusicHub() {
     }
 
     function syncLifecycle() {
-        if (!isActive) {
-    screen11.classList.remove('s11-player-open', 's11-is-transitioning');
-    screen11.querySelectorAll('.s11-track-card').forEach(c => {
-        c.classList.remove('s11-card-origin', 's11-disc-hidden');
-        c.style.transform = '';
-    });
-}
-        if (!isActive) screen11.classList.remove('s11-player-open');
         const isActive = screen11.classList.contains('active');
+
+        if (!isActive) {
+            screen11.classList.remove('s11-player-open', 's11-is-transitioning');
+            screen11.querySelectorAll('.s11-track-card').forEach(c => {
+                c.classList.remove('s11-card-origin', 's11-disc-hidden');
+                c.style.transform = '';
+            });
+        }
+
         if (magicHud) magicHud.classList.toggle('s11-hud-hidden', isActive);
 
         if (isActive && !rafId) {
