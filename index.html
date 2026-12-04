@@ -5341,11 +5341,17 @@ function backToMusicHub() {
         rafId = requestAnimationFrame(drawFrame);
     }
 
+    let lastActiveState = null;
+
     function syncLifecycle() {
         const isActive = screen11.classList.contains('active');
+        if (isActive === lastActiveState) return;
+        lastActiveState = isActive;
 
         if (!isActive) {
-            screen11.classList.remove('s11-player-open', 's11-is-transitioning');
+            if (screen11.classList.contains('s11-player-open') || screen11.classList.contains('s11-is-transitioning')) {
+                screen11.classList.remove('s11-player-open', 's11-is-transitioning');
+            }
             screen11.querySelectorAll('.s11-track-card').forEach(c => {
                 c.classList.remove('s11-card-origin', 's11-disc-hidden');
                 c.style.transform = '';
